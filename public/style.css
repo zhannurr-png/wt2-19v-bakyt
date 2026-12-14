@@ -1,0 +1,143 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fc;
+    color: #3d106e;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #3d106e;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #00050b;
+    font-size: 16px;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.calculator,
+.history {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+}
+
+h2 {
+    color: #3d106e;
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-weight: 600;
+    color: #3d106e;
+}
+
+input {
+    width: 90%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+button {
+    background: #3d106e;
+    color: white;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#errorMessage {
+    color: #dc2626;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+#result {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid #3d106e;
+}
+
+#result p {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+#result h3 {
+    background: #eaf2fb;
+    color: #3d106e;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-size: 19px;
+}
+
+#historyList p {
+    padding: 13px;
+    margin-bottom: 10px;
+    background: #f3f6fc;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 25px 15px;
+    }
+
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+
+    .calculator,
+    .history {
+        padding: 22px;
+    }
+}
