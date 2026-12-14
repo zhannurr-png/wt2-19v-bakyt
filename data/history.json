@@ -1,0 +1,20 @@
+[
+  {
+    "id": "7bbb37e7-a5c1-4146-b8a5-456bc4e95929",
+    "input": {
+      "grossSalary": 1900002
+    },
+    "result": {
+      "grossSalary": 1900002,
+      "pension": 190000.2,
+      "medInsurance": 38000.04,
+      "standardDeduction": 0,
+      "taxable_income": 1672001.76,
+      "incomeTax": 167200.176,
+      "netSalary": 1504801.584
+    },
+    "createdAt": "2026-12-14T18:01:51.285Z",
+    "student": "Zhannur Bakyt",
+    "studentId": "253750"
+  }
+]
