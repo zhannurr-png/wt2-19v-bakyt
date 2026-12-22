@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vacancies | Job board</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include("../partials/header") %>
+    <main>
+        <h2>Available vacancies</h2>
+        <p><a href="/vacancies/new">Add a new vacancy</a></p>
+        <form action="/vacancies" method="GET">
+            <label for="q">Search vacancies:</label>
+            <input type="text"
+                id="q"
+                name="q"
+                placeholder="Search by title, company or city"
+                value="<%= filters.q || '' %>"
+            >
+            <label for="employment">Employment type:</label>
+            <select id="employment" name="employment">
+                <option value="">All types</option>
+                <option value="full-time" <%= filters.employment === "full-time" ? "selected" : "" %>>Full-time</option>
+                <option value="part-time" <%= filters.employment === "part-time" ? "selected" : "" %>>Part-time</option>
+                <option value="internship" <%= filters.employment === "internship" ? "selected" : "" %>>Internship</option>
+            </select>
+            <label for="sort">Sort by:</label>
+            <select id="sort" name="sort">
+                <option value="">Default</option>
+                <option value="title" <%= filters.sort === "title" ? "selected" : "" %>>Title</option>
+                <option value="salaryFrom" <%= filters.sort === "salaryFrom" ? "selected" : "" %>>Minimum salary</option>
+                <option value="salaryTo" <%= filters.sort === "salaryTo" ? "selected" : "" %>>Maximum salary</option>
+                <option value="deadline" <%= filters.sort === "deadline" ? "selected" : "" %>>Deadline</option>
+            </select>
+            <label for="order">Order:</label>
+            <select id="order" name="order">
+                <option value="" <%= !filters.order ? "selected" : "" %>>Default</option>
+                <option value="asc" <%= filters.order === "asc" ? "selected" : "" %>>Ascending</option>
+                <option value="desc" <%= filters.order === "desc" ? "selected" : "" %>>Descending</option>
+            </select>
+            <button type="submit">Apply filters</button>
+            <a href="/vacancies">Reset</a>
+        </form>
+        <hr>
+
+        <% if (vacancies.length === 0) { %>
+            <p>No vacancies available yet.</p>
+        <% } else { %>
+            <% vacancies.forEach(vacancy => { %>
+                <article>
+                    <h3><a href="/vacancies/<%= vacancy.id %>"><%= vacancy.title %></a></h3>
+                    <p>Company: <%= vacancy.company %></p>
+                    <p>City: <%= vacancy.city %></p>
+                    <p>Employment: <%= vacancy.employment %></p>
+                    <p>Salary: <%= vacancy.salaryFrom %> - <%= vacancy.salaryTo %></p>
+                </article>
+                <hr>
+            <% }) %>
+        <% } %>
+
+        <p><a href="/">Back to home</a></p>
+    </main>
+    <%- include("../partials/footer") %>
+</body>
+</html>

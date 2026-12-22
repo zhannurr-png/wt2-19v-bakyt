@@ -1,0 +1,125 @@
+const vacanciesService = require("../services/vacancies.service");
+
+async function getAllVacancies(req, res, next) {
+  try {
+    const { q, employment, sort, order } = req.query;
+    const vacancies = await vacanciesService.getAllVacancies({q,employment,sort,order});
+
+    res.render("items/list", {vacancies,filters: { q, employment, sort, order }});
+  } catch (error) {next(error);}
+}
+
+async function getVacancyById(req, res, next) {
+  try {
+    const vacancy = req.vacancy;
+    if (!vacancy) {
+      return res.status(404).render("error", {
+        message: "Vacancy not found"
+      });
+    }
+
+    res.render("items/show", { vacancy });
+  } catch (error) {next(error);}
+}
+
+async function getEditVacancyForm(req, res, next) {
+  try {
+    const vacancy = req.vacancy;
+
+    if (!vacancy) {
+      return res.status(404).render("error", {
+        message: "Vacancy not found"
+      });
+    }
+    res.render("items/form", {
+      vacancy,
+      errors: []
+    });
+  } catch (error) {next(error);}
+}
+
+async function createVacancy(req, res, next) {
+  try {
+    if (req.validationErrors) {
+        return res.status(400).render("items/form", {
+            vacancy: req.body,
+            errors: req.validationErrors
+        });
+}
+    const vacancy = await vacanciesService.createVacancy(req.body);
+    res.redirect(303, `/vacancies/${vacancy.id}?msg=created`);
+  } catch (error) {
+    if (error.status === 400){
+        return res.status(400).render("items/form",{
+            vacancy: req.body, errors: error.errors || [error.message]
+        })
+    }
+    next(error)
+  }
+}
+async function updateVacancy(req, res, next) {
+  try {
+    if (req.validationErrors) {
+      return res.status(400).render("items/form", {
+        vacancy: { ...req.vacancy, ...req.body },
+        errors: req.validationErrors
+      });
+    }
+
+    const vacancy = await vacanciesService.updateVacancy(
+      req.params.id,
+      req.body
+    );
+
+    if (!vacancy) {
+      return res.status(404).render("error", {
+        message: "Vacancy not found"
+      });
+    }
+
+    res.redirect(303, `/vacancies/${vacancy.id}?msg=updated`)
+  } catch (error) {
+    if (error.status === 400){
+        return res.status(400).render("items/form", {
+            vacancy: { ...req.vacancy, ...req.body }, errors: error.errors || [error.message]
+        })
+    }
+    next(error);}
+}
+
+async function deleteVacancy(req, res, next) {
+  try {
+    const deleted = await vacanciesService.deleteVacancy(req.params.id);
+    if (!deleted) {
+      return res.status(404).render("error", {
+        message: "Vacancy not found"
+      });
+    }
+
+    res.redirect(303, "/vacancies?msg=deleted");
+  } catch (error) {next(error);}
+}
+
+async function getAllVacanciesAPI(req, res, next) {
+    try {
+        const { q, employment, sort, order } = req.query
+        const vacancies = await vacanciesService.getAllVacancies({q, employment, sort, order})
+        res.json(vacancies)
+    } catch (error) {
+        next(error)
+    }
+}
+
+async function getVacancyByIdAPI(req, res, next) {
+    try {
+        const vacancy = await vacanciesService.getVacancyById(req.params.id)
+        if (!vacancy) {
+            return res.status(404).json({error: "NotFound", message: "Vacancy not found"})
+        }
+        res.json(vacancy)
+    } catch (error) {
+        next(error)
+    }
+}
+
+module.exports = {getAllVacancies,getVacancyById,getEditVacancyForm,createVacancy,updateVacancy,deleteVacancy, getAllVacanciesAPI, getVacancyByIdAPI};

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= vacancy.id ? "Edit vacancy" : "Add vacancy" %> | Job board</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include("../partials/header") %>
+    <main>
+        <h2><%= vacancy.id ? "Edit vacancy" : "Add a new vacancy" %></h2>
+        <% if (errors && errors.length > 0) { %>
+            <div>
+                <h3>Please correct the following errors:</h3>
+                <ul>
+                    <% errors.forEach(error => { %>
+                        <li><%= error %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+        <form action="<%= vacancy.id ? `/vacancies/${vacancy.id}` : '/vacancies' %>" method="POST">
+            <label for="title">Job title:</label>
+            <input type="text" id="title" name="title"
+                   value="<%= vacancy.title || '' %>"
+                   minlength="3" maxlength="100" required>
+            <label for="company">Company:</label>
+            <input type="text" id="company" name="company"
+                   value="<%= vacancy.company || '' %>"
+                   minlength="2" maxlength="100" required>
+            <label for="city">City:</label>
+            <input type="text" id="city" name="city"
+                   value="<%= vacancy.city || '' %>"
+                   minlength="2" maxlength="100" required>
+            <label for="employment">Employment type:</label>
+            <select id="employment" name="employment" required>
+                <option value="">Select employment type</option>
+                <option value="full-time" <%= vacancy.employment === 'full-time' ? 'selected' : '' %>>Full-time</option>
+                <option value="part-time" <%= vacancy.employment === 'part-time' ? 'selected' : '' %>>Part-time</option>
+                <option value="internship" <%= vacancy.employment === 'internship' ? 'selected' : '' %>>Internship</option>
+            </select>
+            <label for="salaryFrom">Minimum salary:</label>
+            <input type="number" id="salaryFrom" name="salaryFrom"
+                   min="0" step="any"
+                   value="<%= vacancy.salaryFrom ?? '' %>" required>
+            <label for="salaryTo">Maximum salary:</label>
+            <input type="number" id="salaryTo" name="salaryTo"
+                   min="0" step="any"
+                   value="<%= vacancy.salaryTo ?? '' %>" required>
+            <label for="remote">Remote work:</label>
+            <select id="remote" name="remote" required>
+                <option value="false" <%= String(vacancy.remote) === 'false' ? 'selected' : '' %>>No</option>
+                <option value="true" <%= String(vacancy.remote) === 'true' ? 'selected' : '' %>>Yes</option>
+            </select>
+            <label for="deadline">Application deadline:</label>
+            <input type="date" id="deadline" name="deadline"
+                   value="<%= vacancy.deadline || '' %>" required>
+            <button type="submit"><%= vacancy.id ? "Update vacancy" : "Create vacancy" %></button>
+        </form>
+        <p><a href="/vacancies">Back to vacancies</a></p>
+    </main>
+
+    <%- include("../partials/footer") %>
+</body>
+</html>

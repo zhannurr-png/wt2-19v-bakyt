@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | Job Board</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <main class="error-page">
+        <h1>Something went wrong</h1>
+        <p><%= message %></p>
+        <% if (errors && errors.length > 0) { %>
+            <ul><% errors.forEach(error => { %><li><%= error %></li><% }) %></ul>
+        <% } %>
+        <a href="/">Back to home</a>
+    </main>
+</body>
+</html>

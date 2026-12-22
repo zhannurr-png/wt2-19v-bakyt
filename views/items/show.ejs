@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= vacancy.title %> | Job board</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include("../partials/header") %>
+    <main>
+        <h2><%= vacancy.title %></h2>
+
+        <p><strong>Company:</strong> <%= vacancy.company %></p>
+        <p><strong>City:</strong> <%= vacancy.city %></p>
+        <p><strong>Employment:</strong> <%= vacancy.employment %></p>
+        <p><strong>Salary:</strong> <%= vacancy.salaryFrom %> - <%= vacancy.salaryTo %> KZT</p>
+        <p><strong>Remote work:</strong> <%= vacancy.remote ? "Yes" : "No" %></p>
+        <p><strong>Application deadline:</strong> <%= vacancy.deadline %></p>
+        <a href="/vacancies/<%= vacancy.id %>/edit">Edit vacancy</a>
+
+        <form action="/vacancies/<%= vacancy.id %>/delete"
+              method="POST"
+              onsubmit="return confirm('Are you sure you want to delete this vacancy?');">
+            <button type="submit">Delete vacancy</button>
+        </form>
+
+        <p><a href="/vacancies">Back to vacancies</a></p>
+        <p><a href="/">Back to home</a></p>
+    </main>
+    <%- include("../partials/footer") %>
+</body>
+</html>

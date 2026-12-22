@@ -1,6 +1,8 @@
-# Net salary calculator
+# Job Board and Internships
 ## 1. Project overview
-Net salary сalculator is a web application that calculates an employee's net monthly salary after deductions.
+Job Board and Internships is a web application built with Node.js and Express. It allows users to browse, search, filter, sort, create, edit, and delete job vacancies and internship opportunities.
+
+The project also includes a Net Salary Calculator retained from Assignment 1.
 
 Student: Zhannur Bakyt
 Student ID: 253750
@@ -8,6 +10,19 @@ Group: SE-2524
 Variant: 19
 
 ## 2. Features
+
+### Job иoard
+- Display all available vacancies.
+- Search vacancies by title, company, and city.
+- Filter vacancies by employment type.
+- Sort vacancies by title, salary, and deadline.
+- View detailed vacancy information.
+- Create new vacancies.
+- Edit existing vacancies.
+- Delete vacancies with confirmation.
+- Store vacancy data in a JSON file.
+
+### Net сalary сalculator
 - Gross salary input and validation.
 - Pension contribution calculation (10%).
 - Medical insurance calculation (2%).
@@ -19,20 +34,32 @@ Variant: 19
 - About page with student and project information.
 - Configurable tax rates and standard deduction in config.js.
 
+### Additional features
+- REST API for vacancies and salary calculations.
+- Centralized error handling.
+- Request logging middleware.
+- EJS templates and reusable partials.
+- Automated tests using Node.js test runner and Supertest.
+
 ## 3. Technologies
 - Node.js
+- Express 5
+- EJS
 - JavaScript
 - HTML
 - CSS
+- Supertest
 - JSON
 
 ## 3.1 Domain
 Variant 19: Job Board and Internships.\
-A1 calculator: Net salary (simplified educational model).
+Main resource: Vacancy.
+The application manages job vacancies and internship opportunities.
+The A1 Net Salary Calculator is retained as an additional feature.
 
 ## 4. Installation and run instructions
 1. Clone the repository:
-git clone https://github.com/zhannurr-png/job-board-platform.git wt2-19v-bakyt
+git clone https://github.com/zhannurr-png/wt2-19v-bakyt.git
 2. Navigate to the project directory:
 cd wt2-19v-bakyt
 3. Install dependencies:
@@ -48,24 +75,67 @@ http://localhost:3000
 |---|---|---|
 | PORT | Server port | 3000 |
 
-The server uses port 3000 if PORT is not specified.
+The server uses port 3000 if PORT isn't specified.
 
-## 5. API endpoints
+## 5. Application Pages
+
+| Method | URL | Description |
+|---|---|---|
+| GET | `/` | Home page |
+| GET | `/about` | Student and project information |
+| GET | `/vacancies` | List of vacancies |
+| GET | `/vacancies/new` | Create vacancy form |
+| POST | `/vacancies` | Create a vacancy |
+| GET | `/vacancies/:id` | Vacancy details |
+| GET | `/vacancies/:id/edit` | Edit vacancy form |
+| POST | `/vacancies/:id` | Update a vacancy |
+| POST | `/vacancies/:id/delete` | Delete a vacancy |
+| GET | `/calculator` | Net Salary Calculator |
+| GET | `/calculator/calculate` | Calculate net salary |
+
+## 6. REST API Endpoints
+
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Displays the main application page |
-| GET | `/style.css` | Serves the stylesheet |
-| POST | `/calculate` | Processes the salary calculation form |
-| GET | `/api/calculate` | Calculates salary using query parameters |
-| GET | `/api/history?limit=10` | Retrieves calculation history |
-| DELETE | `/api/history` | Deletes all calculation history |
-| GET | `/about` | Displays project and student information |
+| GET | `/api/vacancies` | Retrieve all vacancies |
+| GET | `/api/vacancies/:id` | Retrieve one vacancy |
+| GET | `/api/calculate` | Calculate net salary |
 
-### GET /api/calculate
-Request:
+### `GET /api/vacancies`
+
+Returns all vacancies in JSON format.
+
+Supported query parameters:
+
+- `q` — search by title, company, or city.
+- `employment` — filter by employment type.
+- `sort` — sort by `title`, `salaryFrom`, `salaryTo`, or `deadline`.
+- `order` — sort order, `asc` or `desc`.
+
+Example:
+
+```
+http://localhost:3000/api/vacancies?employment=internship
+```
+
+### `GET /api/vacancies/:id`
+
+Returns information about a specific vacancy.
+
+If the vacancy doesn't exist, the API returns **HTTP 404** with a JSON error response.
+
+### `GET /api/calculate`
+
+Calculates net salary using the A1 calculator.
+
+Example:
+
+```
 http://localhost:3000/api/calculate?grossSalary=50000
+```
 
-Response:
+Example response:
+
 ```json
 {
   "grossSalary": 50000,
@@ -77,80 +147,111 @@ Response:
   "netSalary": 39600
 }
 ```
-### POST /calculate
-Processes the salary calculation form submitted using application/x-www-form-urlencoded.
+## 7. Validation and Business Rules
 
-The server validates the submitted data, performs the calculation, saves the result to the history file, and displays an HTML result page.
+The application validates vacancy information before saving it.
 
-### GET /api/history
-Returns previously saved calculations, including their IDs, input values, results, and timestamps.\
-Returns calculation history in newest-first order.\
-The limit parameter accepts values from 1 to 100.\
-The default limit is 20.\
-Request:
-http://localhost:3000/api/history?limit=10
+Main validation rules:
 
-### DELETE /api/history
-Deletes all saved calculation records.
+- Required fields can't be empty.
+- Title, company, and city must meet length requirements.
+- Employment type must be `full-time`, `part-time`, or `internship`.
+- Salary values must be valid non-negative numbers.
+- The deadline must be a valid future date.
+- Remote work must be a boolean value.
 
-Response:
-204 No Content
+Business rule: the maximum salary (`salaryTo`) can't be lower than the minimum salary (`salaryFrom`). If this rule is violated, the application returns a validation error with HTTP 400.
 
-### GET /about
-Displays the student's name, student ID, group, assignment variant, project domain, and project title.
+Invalid API query parameters are also rejected with HTTP 400.
 
-## 6. Testing
+## 8. Testing
 Run automated tests:
 npm test
-## 7. Project structure
 
-```text
+The test suite includes:
+- 6 salary calculator unit tests.
+- 7 API integration tests.
+
+## 9. Project structure
+
+```
 wt2-19v-bakyt/
+├── controllers/
+│   ├── calculator.controller.js
+│   ├── pages.controller.js
+│   └── vacancies.controller.js
 ├── data/
-│   └── history.json
+│   ├── history.json
+│   └── vacancies.json
 ├── lib/
 │   ├── calculator.js
 │   ├── http-utils.js
 │   ├── storage.js
 │   └── validate.js
+├── middlewares/
+│   ├── error-handler.js
+│   ├── load-vacancy.js
+│   ├── logger.js
+│   ├── not-found.js
+│   └── validate.js
+├── models/
+│   └── vacancies.repository.js
 ├── public/
-│   ├── index.html
 │   └── style.css
-├── screenshots/
-│   ├── image.png
-│   ├── image-1.png
-│   ├── image-2.png
-│   ├── image-3.png
-│   ├── image-4.png
-│   └── image-6.png
+├── routes/
+│   ├── api.routes.js
+│   ├── calculator.routes.js
+│   ├── pages.routes.js
+│   └── vacancies.routes.js
+├── services/
+│   └── vacancies.service.js
 ├── tests/
+│   ├── api.test.js
 │   └── calculator.test.js
+├── views/
+│   ├── items/
+│   │   ├── form.ejs
+│   │   ├── list.ejs
+│   │   └── show.ejs
+│   ├── partials/
+│   │   ├── footer.ejs
+│   │   └── header.ejs
+│   ├── about.ejs
+│   ├── calculator.ejs
+│   ├── error.ejs
+│   └── home.ejs
 ├── .env.example
 ├── .gitignore
 ├── AI_USAGE.md
+├── app.js
 ├── config.js
-├── package-lock.json
 ├── package.json
+├── package-lock.json
 ├── README.md
 └── server.js
 ```
-## 8. Screenshots
-### Main application
-![Main form](screenshots/image.png)
-### Salary calculation result
-![Calculation result](screenshots/image-1.png)
-### Calculation history
-![Calc history](screenshots/image-2.png)
-### Automated tests
-![test](screenshots/image-3.png)
-### API validation
-![api](screenshots/image-4.png)
-### Successful API request
-![API request](screenshots/image-6.png)
+## 10. Screenshots
+### Home page
+![home page](screenshots/home-page.png)
+### Vacancy sort.
+![Vacancy sort page](screenshots/vacancy-sort.png)
+### Vacancy list.
+![Vacancy list](screenshots/vacancy-list.png)
+### Vacancy details.
+![details](screenshots/vacancy-details.png)
+### Create vacancy forms.
+![create](screenshots/create-vacancy-form.png)
+### Edit vacancy form.
+![edit](screenshots/edit-vacancy.png)
+### API response
+![API respomse](screenshots/api-response.png)
+### Auto tests
+![tests](screenshots/tests.png)
 
-## 9. Decisions
-- The salary calculation is implemented as a pure function in a separate module.
-- Validation is performed on both the client and server sides.
-- Calculation history is stored in a JSON file using asynchronous file operations.
-- All salary rates and the standard deduction are centralized in config.js.
-- The built-in Node.js HTTP module was used without Express, as required by A1.
+## 11. Decisions
+- Express 5 is used to handle HTTP requests and application routing.
+- The application follows the MVC architecture.
+- Controllers handle incoming requests and responses.
+- Middleware functions handle logging, validation, vacancy loading, and errors.
+- Vacancy information is stored in `data/vacancies.json`.
+- The salary calculator from Assignment 1 is reused without changing its calculation logic.
