@@ -3,16 +3,21 @@
 ChatGPT
 ## 2. Purpose of AI:
 - Understanding JavaScript and Node.js concepts.
+- Understanding the Express, MVC architecture and separation of application layers.
 - Getting explanations of backend validation and error handling.
-- Avoiding issues during frontend and backend integration.
-- Understanding how to test API endpoints using curl.
+- Developing EJS views and integrating frontend and backend components.
+- Search, filtering, and sorting functionality.
+- Learning how to test API endpoints using Supertest and Node.js test runner.
+- Debugging errors and improving application functionality.
 - Improving project documentation and README structure.
 
 ## 3. My own contribution:
 - Creating the project structure and files.
-- Implementing the salary calculation logic.
+- Implementing middleware for logging, validation, loading vacancies, and error handling.
+- Configuring the Express application and server.
+- Implementing MVC architecture.
 - Developing the frontend using HTML and CSS.
-- Testing API endpoints and checking calculation results.
+- Storing vacancy data in a JSON file.
+- Creating JSON API endpoints for vacancies and salary calculations.
 - Running automated tests and verifying their results.
-- Debugging and improving the application.
-All final implementation decisions, code verification and project testing were performed by me.
+ChatGPT was used as a learning and development assistance tool. All final implementation decisions, code integration, verification, and project testing were performed by me.
