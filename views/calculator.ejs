@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Net Salary Calculator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <%- include("partials/header") %>
+    <h1>Net Salary Calculator</h1>
+    <form action="/calculator/calculate" method="GET">
+        <label for="grossSalary">Monthly gross salary (KZT):</label>
+        <input
+            type="number"
+            id="grossSalary"
+            name="grossSalary"
+            min="0"
+            step="0.01"
+            required
+        >
+        <button type="submit">Calculate</button>
+    </form>
+
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+    <% if (result) { %>
+        <h2>Calculation result</h2>
+        <p>Gross salary: <%= result.grossSalary %> KZT</p>
+        <p>Pension contribution: <%= result.pension %> KZT</p>
+        <p>Medical insurance: <%= result.medInsurance %> KZT</p>
+        <p>Standard deduction: <%= result.standardDeduction %> KZT</p>
+        <p>Taxable income: <%= result.taxable_income %> KZT</p>
+        <p>Income tax: <%= result.incomeTax %> KZT</p>
+        <h3>Net salary: <%= result.netSalary %> KZT</h3>
+    <% } %>
+    <p><a href="/">Back to home</a></p>
+    <%- include("partials/footer") %>
+</body>
+</html>
