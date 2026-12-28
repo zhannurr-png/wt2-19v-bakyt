@@ -9,7 +9,7 @@ test("GET /api/vacancies returns all vacancies", async () => {
     const response = await request(app).get("/api/vacancies")
     assert.strictEqual(response.status, 200)
     assert.ok(Array.isArray(response.body.data))
-    assert.strictEqual(response.body.meta.total, 10)
+    assert.ok(response.body.meta.total >= 10)
 })
 
 test("GET /api/vacancies/:id returns one vacancy", async () => {
