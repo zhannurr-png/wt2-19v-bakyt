@@ -18,7 +18,8 @@ async function getVacancyById(req, res, next) {
       });
     }
 
-    res.render("items/show", { vacancy });
+    const external = await vacanciesService.getSalaryInKzt(vacancy)
+    res.render("items/show", {vacancy, external})
   } catch (error) {next(error);}
 }
 
@@ -101,25 +102,50 @@ async function deleteVacancy(req, res, next) {
 }
 
 async function getAllVacanciesAPI(req, res, next) {
-    try {
-        const { q, employment, sort, order } = req.query
-        const vacancies = await vacanciesService.getAllVacancies({q, employment, sort, order})
-        res.json(vacancies)
-    } catch (error) {
-        next(error)
-    }
+  try {
+    const { q, employment, sort, order, page, limit } = req.query
+    const result = await vacanciesService.getVacanciesPage({ q, employment, sort, order, page, limit })
+    res.json(result)
+  } catch (error) {next(error)}
 }
 
 async function getVacancyByIdAPI(req, res, next) {
-    try {
-        const vacancy = await vacanciesService.getVacancyById(req.params.id)
-        if (!vacancy) {
-            return res.status(404).json({error: "NotFound", message: "Vacancy not found"})
-        }
-        res.json(vacancy)
-    } catch (error) {
-        next(error)
+  try {
+    if (req.query.include !== "external") {
+      return res.json(req.vacancy)
     }
+    const external = await vacanciesService.getSalaryInKzt(req.vacancy)
+    res.json({...req.vacancy, external})
+  } catch (error) {next(error)}
 }
 
-module.exports = {getAllVacancies,getVacancyById,getEditVacancyForm,createVacancy,updateVacancy,deleteVacancy, getAllVacanciesAPI, getVacancyByIdAPI};
+async function createVacancyAPI(req, res, next) {
+  try {
+    const vacancy = await vacanciesService.createVacancy(req.body)
+    res.status(201).location(`/api/vacancies/${vacancy.id}`).json(vacancy)
+  } catch (error) {next(error)}
+}
+
+async function importVacancyAPI(req, res, next) {
+  try {
+    const vacancy = await vacanciesService.importVacancy(req.body)
+    res.status(201).location(`/api/vacancies/${vacancy.id}`).json(vacancy)
+  } catch (error) {next(error)}
+}
+
+async function updateVacancyAPI(req, res, next) {
+  try {
+    const vacancy = await vacanciesService.updateVacancy(req.params.id, req.body)
+    res.json(vacancy)
+  } catch (error) {next(error)}
+}
+
+async function deleteVacancyAPI(req, res, next) {
+  try {
+    await vacanciesService.deleteVacancy(req.params.id)
+    res.status(204).end()
+  } catch (error) {next(error)}
+}
+
+module.exports = {getAllVacancies,getVacancyById,getEditVacancyForm,createVacancy,importVacancyAPI, updateVacancy,deleteVacancy,
+  getAllVacanciesAPI,getVacancyByIdAPI,createVacancyAPI,updateVacancyAPI,deleteVacancyAPI}

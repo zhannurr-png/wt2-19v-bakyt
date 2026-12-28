@@ -1,26 +1,47 @@
+const allowedSortFields = ["title", "salaryFrom", "salaryTo", "deadline"]
+const allowedEmploymentTypes = ["full-time", "part-time", "internship"]
 
-const allowedSortFields = ["title", "salaryFrom", "salaryTo", "deadline"];
-const allowedEmploymentTypes = ["full-time", "part-time", "internship"];
+function isIntegerInRange(value, min, max) {
+  return /^\d+$/.test(value) && Number(value) >= min && Number(value) <= max;
+}
 
 function validateQuery(req, res, next) {
-  const { employment, sort, order } = req.query;
+   const { q, employment, sort, order, page, limit } = req.query
+
+  if (q !== undefined && typeof q !== "string") {
+    const error = new Error("Search query must be a single string.")
+    error.status = 400
+    return next(error)
+  }
+
+  if (page !== undefined && !isIntegerInRange(page, 1, 100000)) {
+    const error = new Error("Page must be a positive integer.")
+    error.status = 400
+    return next(error)
+  }
+
+  if (limit !== undefined && !isIntegerInRange(limit, 1, 50)) {
+    const error = new Error("Limit must be an integer from 1 to 50.")
+    error.status = 400
+    return next(error)
+  }
 
   if (employment && !allowedEmploymentTypes.includes(employment)) {
-    const error = new Error("Invalid employment type.");
-    error.status = 400;
-    return next(error);
+    const error = new Error("Invalid employment type.")
+    error.status = 400
+    return next(error)
   }
 
   if (sort && !allowedSortFields.includes(sort)) {
-    const error = new Error("Invalid sort field.");
-    error.status = 400;
-    return next(error);
+    const error = new Error("Invalid sort field.")
+    error.status = 400
+    return next(error)
   }
 
   if (order && !["asc", "desc"].includes(order)) {
-    const error = new Error("Invalid sort order.");
-    error.status = 400;
-    return next(error);
+    const error = new Error("Invalid sort order.")
+    error.status = 400
+    return next(error)
   }
 
   if (order && !sort) {
@@ -34,8 +55,9 @@ function validateQuery(req, res, next) {
 
 function validate(schema) {
   return function (req, res, next) {
-    const errors = [];
-    const data = req.body;
+    const errors = []
+    req.body = req.body ?? {}
+    const data = req.body
 
     for (const [field, rules] of Object.entries(schema)) {
       const value = data[field]
@@ -58,7 +80,10 @@ function validate(schema) {
           errors.push(`${field} is too short.`);
         }
         if (rules.max !== undefined && convertedValue.length > rules.max) {
-          errors.push(`${field} is too long.`)
+          errors.push(`${field} is too long`)
+        }
+        if (rules.pattern && !rules.pattern.test(convertedValue)) {
+          errors.push(`${field} has an invalid format`)
         }
       }
 
@@ -120,4 +145,13 @@ function validate(schema) {
   }
 }
 
-module.exports = {validateQuery, validate}
+function rejectInvalid(req, res, next) {
+  if (req.validationErrors) {
+    return res.status(400).json({
+      error: "ValidationError", message: "Invalid data", errors: req.validationErrors
+    })
+  }
+  next()
+}
+
+module.exports = {validateQuery, validate, rejectInvalid}

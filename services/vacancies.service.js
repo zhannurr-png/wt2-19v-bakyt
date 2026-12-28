@@ -1,103 +1,83 @@
-const repository = require("../models/vacancies.repository");
-const crypto = require("crypto");
+const repository = require("../models/vacancies.repository")
+const exchangeRateClient = require("./exchange-rate.client")
+const arbeitnowClient = require("./arbeitnow.client")
 
 async function getAllVacancies(options = {}) {
-  let vacancies = await repository.findAll();
-  const { q, employment, sort, order } = options;
-
-  if (q) {
-    const search = q.trim().toLowerCase();
-    vacancies = vacancies.filter((vacancy) => [vacancy.title, vacancy.company, vacancy.city].some(
-        (value) => String(value || "").toLowerCase().includes(search)));
-  }
-
-  if (employment) {
-    vacancies = vacancies.filter((vacancy) => vacancy.employment === employment);
-  }
-
-  const allowedSortFields = ["title", "salaryFrom", "salaryTo", "deadline"];
-
-  if (sort && allowedSortFields.includes(sort)) {
-    vacancies.sort((a, b) => {
-      const first = a[sort];
-      const second = b[sort];
-      let result;
-
-      if (typeof first === "string") {
-        result = first.localeCompare(second);
-      } else {
-        result = first - second;
-      }
-      return order === "desc" ? -result : result;
-    });
-  }
-  return vacancies;
+  return repository.findAll(options)
 }
+
+async function getVacanciesPage({ q, employment, sort, order, page = 1, limit = 10 }) {
+  const pageNumber = Number(page)
+  const pageSize = Number(limit)
+  const offset = (pageNumber - 1) * pageSize
+
+  const data = await repository.findAll({q, employment, sort, order, limit: pageSize, offset})
+  const total = await repository.count({q, employment })
+
+  return { data, meta: { page: pageNumber, limit: pageSize, total } }
+}
+
 async function getVacancyById(id) {
-  const vacancies = await repository.findAll();
-  return vacancies.find((vacancy) => vacancy.id === id);
+  return repository.findById(id);
+}
+
+async function getSalaryInKzt(vacancy) {
+  if (vacancy.salaryCurrency === "KZT") {
+    return null
+  }
+  try {
+    const { rateToKzt, updatedAt } = await exchangeRateClient.getRateToKzt(vacancy.salaryCurrency)
+    return {
+      salaryFromKzt: Math.round(vacancy.salaryFrom * rateToKzt),
+      salaryToKzt: Math.round(vacancy.salaryTo * rateToKzt),
+      rateToKzt,
+      updatedAt
+    }
+  } catch (error) {
+    return { error: error.message }
+  }
+}
+
+function prepareVacancy(vacancyData) {
+  const vacancy = {...vacancyData,
+    salaryFrom: Number(vacancyData.salaryFrom), salaryTo: Number(vacancyData.salaryTo),
+    remote: vacancyData.remote === true || vacancyData.remote === "true"
+  }
+
+  if (vacancy.salaryTo < vacancy.salaryFrom) {
+    const error = new Error("Maximum salary can't be less than minimum salary.")
+    error.status = 400
+    throw error
+  }
+  return vacancy
 }
 
 async function createVacancy(vacancyData) {
-  const vacancies = await repository.findAll();
+  return repository.create(prepareVacancy(vacancyData))
+}
 
-  if (Number(vacancyData.salaryTo) < Number(vacancyData.salaryFrom)) {
-    const error = new Error("Maximum salary can't be less than minimum salary.");
-    error.status = 400;
-    throw error;
-  }
+async function importVacancy({ slug, salaryFrom, salaryTo, salaryCurrency, deadline }) {
+  const job = await arbeitnowClient.getJobBySlug(slug)
 
-  const now = new Date().toISOString();
-  const vacancy = {
-    id: crypto.randomUUID(),
-    ...vacancyData,
-    salaryFrom: Number(vacancyData.salaryFrom),
-    salaryTo: Number(vacancyData.salaryTo),
-    remote: vacancyData.remote === true || vacancyData.remote === "true",
-    createdAt: now,
-    updatedAt: now
-  };
-
-  vacancies.push(vacancy);
-  await repository.saveAll(vacancies);
-  return vacancy;
+  return createVacancy({
+    title: job.title.slice(0, 100),
+    company: job.company.slice(0, 100),
+    city: job.city.slice(0, 100),
+    employment: job.employment,
+    remote: job.remote,
+    salaryFrom,
+    salaryTo,
+    salaryCurrency: salaryCurrency || "EUR",
+    deadline
+  })
 }
 
 async function updateVacancy(id, vacancyData) {
-  const vacancies = await repository.findAll();
-  const index = vacancies.findIndex((vacancy) => vacancy.id === id);
-  if (index === -1) {
-    return null;
-  }
-  if (Number(vacancyData.salaryTo) < Number(vacancyData.salaryFrom)) {
-    const error = new Error("Maximum salary cannot be less than minimum salary.");
-    error.status = 400;
-    throw error;
-  }
-
-  vacancies[index] = {
-    ...vacancies[index],
-    ...vacancyData,
-    salaryFrom: Number(vacancyData.salaryFrom),
-    salaryTo: Number(vacancyData.salaryTo),
-    remote: vacancyData.remote === true || vacancyData.remote === "true",
-    updatedAt: new Date().toISOString()
-  };
-  await repository.saveAll(vacancies);
-  return vacancies[index];
+  return repository.update(id, prepareVacancy(vacancyData))
 }
 
 async function deleteVacancy(id) {
-  const vacancies = await repository.findAll();
-  const filteredVacancies = vacancies.filter(
-    (vacancy) => vacancy.id !== id
-  );
-
-  if (filteredVacancies.length === vacancies.length) {
-    return false;
-  }
-  await repository.saveAll(filteredVacancies);
-  return true;
+  return repository.remove(id)
 }
 
-module.exports = {getAllVacancies,getVacancyById,createVacancy,updateVacancy,deleteVacancy};
+module.exports = {getAllVacancies, getVacanciesPage, getVacancyById, getSalaryInKzt, createVacancy, importVacancy, updateVacancy, deleteVacancy};

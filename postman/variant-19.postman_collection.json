@@ -1,0 +1,677 @@
+{
+  "info": {
+    "name": "Job Board and Internships - A3",
+    "description": "A3 Postman collection, variant 19.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "R5 positive endpoint tests",
+      "item": [
+        {
+          "name": "GET all vacancies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('data').that.is.an('array');",
+                  "    pm.expect(body).to.have.property('meta').that.is.an('object');",
+                  "    pm.expect(body.meta).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies?page=1&limit=10"
+          },
+          "response": []
+        },
+        {
+          "name": "POST create vacancy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id').that.is.a('string');",
+                  "    pm.expect(body).to.have.property('title');",
+                  "    pm.expect(pm.response.headers.get('Location')).to.include('/api/vacancies/');",
+                  "    pm.collectionVariables.set('vacancyId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman QA {{$guid}}\",\n  \"company\": \"Code Masters\",\n  \"city\": \"Astana\",\n  \"employment\": \"full-time\",\n  \"salaryFrom\": 300000,\n  \"salaryTo\": 500000,\n  \"remote\": true,\n  \"deadline\": \"2099-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET vacancy by saved ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id', pm.collectionVariables.get('vacancyId'));",
+                  "    pm.expect(body).to.have.property('title');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT update saved vacancy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id', pm.collectionVariables.get('vacancyId'));",
+                  "    pm.expect(body).to.have.property('salaryTo');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman QA Updated {{$guid}}\",\n  \"company\": \"Code Masters\",\n  \"city\": \"Astana\",\n  \"employment\": \"full-time\",\n  \"salaryFrom\": 300000,\n  \"salaryTo\": 600000,\n  \"remote\": true,\n  \"deadline\": \"2099-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET applications for saved vacancy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}/applications"
+          },
+          "response": []
+        },
+        {
+          "name": "POST application to saved vacancy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('id');",
+                  "    pm.expect(body).to.have.property('candidateEmail');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateEmail\": \"{{$randomEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET applications-by-company report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array');",
+                  "    if (body.length > 0) {",
+                  "        pm.expect(body[0]).to.have.property('company');",
+                  "        pm.expect(body[0]).to.have.property('vacancies');",
+                  "        pm.expect(body[0]).to.have.property('applications');",
+                  "        pm.expect(body[0]).to.have.property('accepted');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/applications-by-company"
+          },
+          "response": []
+        },
+        {
+          "name": "GET EUR to KZT exchange rate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('rateToKzt');",
+                  "    pm.expect(body).to.have.property('amountKzt');",
+                  "    pm.expect(pm.response.headers.get('X-Cache')).to.be.oneOf(['HIT', 'MISS']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/rates?currency=EUR&amount=1000"
+          },
+          "response": []
+        },
+        {
+          "name": "GET external jobs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array');",
+                  "    if (body.length > 0) {",
+                  "        pm.expect(body[0]).to.have.property('title');",
+                  "        pm.expect(body[0]).to.have.property('employment');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/jobs?q=developer"
+          },
+          "response": []
+        },
+        {
+          "name": "POST create a vacancy for successful DELETE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id').that.is.a('string');",
+                  "    pm.collectionVariables.set('deletableVacancyId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Delete QA {{$guid}}\",\n  \"company\": \"Smart Systems\",\n  \"city\": \"Astana\",\n  \"employment\": \"internship\",\n  \"salaryFrom\": 100000,\n  \"salaryTo\": 200000,\n  \"remote\": true,\n  \"deadline\": \"2099-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE vacancy without applications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test('Response body is empty', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/{{deletableVacancyId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "R9 negative tests",
+      "item": [
+        {
+          "name": "400 - invalid vacancy body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"company\": \"\",\n  \"city\": \"\",\n  \"employment\": \"wrong\",\n  \"salaryFrom\": -1,\n  \"salaryTo\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - malformed vacancy UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/not-a-valid-uuid"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - vacancy does not exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/00000000-0000-4000-8000-000000000000"
+          },
+          "response": []
+        },
+        {
+          "name": "Setup - create application for duplicate test (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('First application is created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id');",
+                  "    pm.collectionVariables.set('duplicateEmail', body.candidateEmail);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateEmail\": \"{{$randomEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 - repeat the same application",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateEmail\": \"{{duplicateEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 - delete vacancy that has applications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vacancies/{{vacancyId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - invalid exchange currency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response has the expected JSON shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    pm.expect(body).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/rates?currency=eur&amount=100"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "R9 external failure demonstration",
+      "description": "Run a second server first: PORT=3001 EXCHANGE_RATE_BASE_URL=http://wrong-host.invalid npm start",
+      "item": [
+        {
+          "name": "502 - external provider unavailable (second server)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Upstream failure is mapped to 502 or 504', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([502, 504]);",
+                  "});",
+                  "",
+                  "pm.test('Error response is JSON', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{brokenUrl}}/api/external/rates?currency=EUR&amount=100"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "vacancyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deletableVacancyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "duplicateEmail",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
