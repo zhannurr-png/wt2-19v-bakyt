@@ -80,7 +80,10 @@ function validate(schema) {
           errors.push(`${field} is too short.`);
         }
         if (rules.max !== undefined && convertedValue.length > rules.max) {
-          errors.push(`${field} is too long.`)
+          errors.push(`${field} is too long`)
+        }
+        if (rules.pattern && !rules.pattern.test(convertedValue)) {
+          errors.push(`${field} has an invalid format`)
         }
       }
 
