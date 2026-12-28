@@ -18,7 +18,8 @@ async function getVacancyById(req, res, next) {
       });
     }
 
-    res.render("items/show", { vacancy });
+    const external = await vacanciesService.getSalaryInKzt(vacancy)
+    res.render("items/show", {vacancy, external})
   } catch (error) {next(error);}
 }
 
@@ -108,8 +109,14 @@ async function getAllVacanciesAPI(req, res, next) {
   } catch (error) {next(error)}
 }
 
-function getVacancyByIdAPI(req, res) {
-  res.json(req.vacancy)
+async function getVacancyByIdAPI(req, res, next) {
+  try {
+    if (req.query.include !== "external") {
+      return res.json(req.vacancy)
+    }
+    const external = await vacanciesService.getSalaryInKzt(req.vacancy)
+    res.json({...req.vacancy, external})
+  } catch (error) {next(error)}
 }
 
 async function createVacancyAPI(req, res, next) {

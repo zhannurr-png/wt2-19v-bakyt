@@ -1,4 +1,5 @@
-const repository = require("../models/vacancies.repository");
+const repository = require("../models/vacancies.repository")
+const exchangeRateClient = require("./exchange-rate.client")
 
 async function getAllVacancies(options = {}) {
   return repository.findAll(options)
@@ -17,6 +18,23 @@ async function getVacanciesPage({ q, employment, sort, order, page = 1, limit = 
 
 async function getVacancyById(id) {
   return repository.findById(id);
+}
+
+async function getSalaryInKzt(vacancy) {
+  if (vacancy.salaryCurrency === "KZT") {
+    return null
+  }
+  try {
+    const { rateToKzt, updatedAt } = await exchangeRateClient.getRateToKzt(vacancy.salaryCurrency)
+    return {
+      salaryFromKzt: Math.round(vacancy.salaryFrom * rateToKzt),
+      salaryToKzt: Math.round(vacancy.salaryTo * rateToKzt),
+      rateToKzt,
+      updatedAt
+    }
+  } catch (error) {
+    return { error: error.message }
+  }
 }
 
 function prepareVacancy(vacancyData) {
@@ -45,4 +63,4 @@ async function deleteVacancy(id) {
   return repository.remove(id)
 }
 
-module.exports = {getAllVacancies, getVacanciesPage, getVacancyById, createVacancy, updateVacancy, deleteVacancy};
+module.exports = {getAllVacancies, getVacanciesPage, getVacancyById, getSalaryInKzt, createVacancy, updateVacancy, deleteVacancy};

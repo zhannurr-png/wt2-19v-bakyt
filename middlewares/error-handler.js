@@ -19,7 +19,7 @@ function getDatabaseError(err, req) {
   }
 }
 
-const errorNames = {400: "BadRequest", 404: "NotFound", 409: "Conflict"}
+const errorNames = {400: "BadRequest", 404: "NotFound", 409: "Conflict", 502: "BadGateway", 504: "GatewayTimeout"}
 
 function errorHandler(err, req, res, next) {
   if (res.headersSent) {

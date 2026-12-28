@@ -4,6 +4,7 @@ const router = express.Router()
 const vacanciesController = require("../controllers/vacancies.controller")
 const applicationsController = require("../controllers/applications.controller")
 const reportsController = require("../controllers/reports.controller")
+const externalController = require("../controllers/external.controller")
 const calculatorController = require("../controllers/calculator.controller")
 const loadVacancy = require("../middlewares/load-vacancy")
 const { validateQuery, validate, rejectInvalid } = require("../middlewares/validate")
@@ -18,6 +19,7 @@ router.delete("/vacancies/:id", loadVacancy, vacanciesController.deleteVacancyAP
 router.get("/vacancies/:id/applications", loadVacancy, applicationsController.getApplicationsAPI)
 router.post("/vacancies/:id/applications", validate(applicationSchema), rejectInvalid, applicationsController.createApplicationAPI)
 router.get("/reports/applications-by-company", reportsController.getApplicationsByCompanyAPI)
+router.get("/external/rates", externalController.getExchangeRateAPI)
 router.get("/calculate", calculatorController.calculateSalaryAPI)
 
 module.exports = router
