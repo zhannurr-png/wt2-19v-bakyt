@@ -14,7 +14,7 @@
         <p><strong>Company:</strong> <%= vacancy.company %></p>
         <p><strong>City:</strong> <%= vacancy.city %></p>
         <p><strong>Employment:</strong> <%= vacancy.employment %></p>
-        <p><strong>Salary:</strong> <%= vacancy.salaryFrom %> - <%= vacancy.salaryTo %> KZT</p>
+        <p><strong>Salary:</strong> <%= vacancy.salaryFrom %> - <%= vacancy.salaryTo %> <%= vacancy.salaryCurrency %></p>
         <p><strong>Remote work:</strong> <%= vacancy.remote ? "Yes" : "No" %></p>
         <p><strong>Application deadline:</strong> <%= vacancy.deadline %></p>
         <a href="/vacancies/<%= vacancy.id %>/edit">Edit vacancy</a>
