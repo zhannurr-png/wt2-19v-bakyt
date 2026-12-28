@@ -19,7 +19,7 @@
             <p>The salary in KZT is unavailable now.</p>
         <% } else if (external) { %>
             <p><strong>Salary in KZT:</strong> about <%= external.salaryFromKzt %> - <%= external.salaryToKzt %> KZT
-                (<a href="https://www.exchangerate-api.com">Rates by echange rate API</a>)</p>
+                (<a href="https://www.exchangerate-api.com">Rates by exchange rate API</a>)</p>
         <% } %>
         <p><strong>Remote work:</strong> <%= vacancy.remote ? "Yes" : "No" %></p>
         <p><strong>Application deadline:</strong> <%= vacancy.deadline %></p>
