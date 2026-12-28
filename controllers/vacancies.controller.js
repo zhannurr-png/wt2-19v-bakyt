@@ -126,6 +126,13 @@ async function createVacancyAPI(req, res, next) {
   } catch (error) {next(error)}
 }
 
+async function importVacancyAPI(req, res, next) {
+  try {
+    const vacancy = await vacanciesService.importVacancy(req.body)
+    res.status(201).location(`/api/vacancies/${vacancy.id}`).json(vacancy)
+  } catch (error) {next(error)}
+}
+
 async function updateVacancyAPI(req, res, next) {
   try {
     const vacancy = await vacanciesService.updateVacancy(req.params.id, req.body)
@@ -140,5 +147,5 @@ async function deleteVacancyAPI(req, res, next) {
   } catch (error) {next(error)}
 }
 
-module.exports = {getAllVacancies,getVacancyById,getEditVacancyForm,createVacancy,updateVacancy,deleteVacancy,
+module.exports = {getAllVacancies,getVacancyById,getEditVacancyForm,createVacancy,importVacancyAPI, updateVacancy,deleteVacancy,
   getAllVacanciesAPI,getVacancyByIdAPI,createVacancyAPI,updateVacancyAPI,deleteVacancyAPI}

@@ -1,4 +1,5 @@
 const exchangeRateClient = require("../services/exchange-rate.client")
+const arbeitnowClient = require("../services/arbeitnow.client")
 const {createError} = require("../lib/fetch-json")
 
 async function getExchangeRateAPI(req, res, next) {
@@ -15,4 +16,12 @@ async function getExchangeRateAPI(req, res, next) {
   } catch (error) {next(error)}
 }
 
-module.exports = {getExchangeRateAPI}
+async function searchJobsAPI(req, res, next) {
+    try {
+        const { jobs, cached } = await arbeitnowClient.searchJobs(req.query.q)
+        res.set("X-Cache", cached ? "HIT" : "MISS")
+        res.json(jobs)
+    } catch (error) {next(error)}
+}
+
+module.exports = {getExchangeRateAPI, searchJobsAPI}

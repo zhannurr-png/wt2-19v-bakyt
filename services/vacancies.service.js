@@ -1,5 +1,6 @@
 const repository = require("../models/vacancies.repository")
 const exchangeRateClient = require("./exchange-rate.client")
+const arbeitnowClient = require("./arbeitnow.client")
 
 async function getAllVacancies(options = {}) {
   return repository.findAll(options)
@@ -55,6 +56,22 @@ async function createVacancy(vacancyData) {
   return repository.create(prepareVacancy(vacancyData))
 }
 
+async function importVacancy({ slug, salaryFrom, salaryTo, salaryCurrency, deadline }) {
+  const job = await arbeitnowClient.getJobBySlug(slug)
+
+  return createVacancy({
+    title: job.title.slice(0, 100),
+    company: job.company.slice(0, 100),
+    city: job.city.slice(0, 100),
+    employment: job.employment,
+    remote: job.remote,
+    salaryFrom,
+    salaryTo,
+    salaryCurrency: salaryCurrency || "EUR",
+    deadline
+  })
+}
+
 async function updateVacancy(id, vacancyData) {
   return repository.update(id, prepareVacancy(vacancyData))
 }
@@ -63,4 +80,4 @@ async function deleteVacancy(id) {
   return repository.remove(id)
 }
 
-module.exports = {getAllVacancies, getVacanciesPage, getVacancyById, getSalaryInKzt, createVacancy, updateVacancy, deleteVacancy};
+module.exports = {getAllVacancies, getVacanciesPage, getVacancyById, getSalaryInKzt, createVacancy, importVacancy, updateVacancy, deleteVacancy};
